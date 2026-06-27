@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Bricolage+Grotesque:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #121418;
+  --surface: #1a1d23;
+  --surface-2: #22262e;
+  --ink: #eceef1;
+  --muted: #868d99;
+  --border: #2b3038;
+  --accent: #b6f23f;
+  --accent-soft: rgba(182, 242, 63, .14);
+  --accent-ink: #121418;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  height: 100vh;
+  overflow: hidden;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+textarea, input {
+  font-family: inherit;
+  font-size: inherit;
+}
