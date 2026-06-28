@@ -1,13 +1,50 @@
 import { useState } from 'react'
+import Anthropic from '@anthropic-ai/sdk'
+
+const client = new Anthropic({
+  apiKey: import.meta.env.VITE_ANTHROPIC_KEY,
+  dangerouslyAllowBrowser: true,
+})
 
 export default function Compose() {
   const [text, setText] = useState('')
   const [channels, setChannels] = useState({ X: true, Instagram: true, LinkedIn: false, TikTok: false, Threads: false })
   const [tone, setTone] = useState('punchy')
   const [scheduleMode, setScheduleMode] = useState('optimal')
+  const [aiLoading, setAiLoading] = useState(false)
 
   const toggleChannel = (name) => {
     setChannels(prev => ({ ...prev, [name]: !prev[name] }))
+  }
+
+  const selectedChannels = Object.entries(channels)
+    .filter(([, v]) => v)
+    .map(([k]) => k)
+    .join(', ')
+
+  const draftWithAI = async () => {
+    setAiLoading(true)
+    try {
+      const seed = text || 'a junk removal job where we cleared out a garage or estate for a happy customer'
+      const prompt = `Write a single social media caption for a junk removal business called Haul Bros.
+Channels: ${selectedChannels || 'general social media'}
+Tone: ${tone === 'punchy' ? 'punchy, direct, and energetic' : 'warm, friendly, and personal'}
+Context: ${seed}
+Keep it under 280 characters. Return only the caption text, no quotes, no hashtags.`
+
+      const message = await client.messages.create({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 300,
+        messages: [{ role: 'user', content: prompt }],
+      })
+
+      const caption = message.content[0].text.trim().replace(/^["']|["']$/g, '')
+      setText(caption)
+    } catch (err) {
+      console.error('AI draft failed:', err)
+    } finally {
+      setAiLoading(false)
+    }
   }
 
   return (
@@ -46,7 +83,14 @@ export default function Compose() {
 
           <div className="toolbar">
             <div className="toolbar-left">
-              <button className="ai-btn">✦ Draft with AI</button>
+              <button
+                className="ai-btn"
+                onClick={draftWithAI}
+                disabled={aiLoading}
+                style={{ opacity: aiLoading ? 0.6 : 1, cursor: aiLoading ? 'wait' : 'pointer' }}
+              >
+                {aiLoading ? 'Drafting…' : '✦ Draft with AI'}
+              </button>
               <button
                 className={`tone-btn ${tone === 'punchy' ? 'selected' : ''}`}
                 onClick={() => setTone('punchy')}
